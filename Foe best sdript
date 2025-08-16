@@ -1,0 +1,302 @@
+-- ====== LocalScript شامل ======
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+local Core_Replication = ReplicatedStorage:WaitForChild("Events"):WaitForChild("Core_Replication")
+
+local Knife = ReplicatedStorage:WaitForChild("Tools"):WaitForChild("Knife")
+local TextTypes = {"TextLabel", "TextButton", "TextBox"}
+local containers = {Workspace, game.CoreGui, LocalPlayer.PlayerGui, game.StarterGui}
+
+-- ======================
+-- 1️⃣ وظائف النصوص
+-- ======================
+local function AffectOthers()
+    for _, player in pairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("Head") then
+            local head = player.Character.Head
+            local nametag = head:FindFirstChild("Nametag")
+            if nametag then
+                local rpName = nametag:FindFirstChild("Roleplay_Name")
+                if rpName then pcall(function()
+                    Core_Replication:FireServer("Text", "Filter", rpName, "you Cooked", "Roleplay_Name")
+                end) end
+                local bio = nametag:FindFirstChild("Biography")
+                if bio then pcall(function()
+                    Core_Replication:FireServer("Text", "Filter", bio, "LOL", "Biography")
+                end) end
+                local role = nametag:FindFirstChild("Role")
+                if role then pcall(function()
+                    Core_Replication:FireServer("Text", "Set", role, "🌈 This is the end 🌈", "Role")
+                end) end
+            end
+        end
+    end
+end
+
+local function AffectSelf()
+    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Head") then
+        local head = LocalPlayer.Character.Head
+        local nametag = head:FindFirstChild("Nametag")
+        if nametag then
+            local rpName = nametag:FindFirstChild("Roleplay_Name")
+            if rpName then pcall(function()
+                Core_Replication:FireServer("Text", "Filter", rpName, "🕵️‍♂️Killer🕵️‍♂️", "Roleplay_Name")
+            end) end
+            local bio = nametag:FindFirstChild("Biography")
+            if bio then pcall(function()
+                Core_Replication:FireServer("Text", "Filter", bio, "✐Destroyer ✐", "Biography")
+            end) end
+            local role = nametag:FindFirstChild("Role")
+            if role then pcall(function()
+                Core_Replication:FireServer("Text", "Set", role, "⚡Owner⚡", "Role")
+            end) end
+        end
+    end
+end
+
+local function SpamProtect()
+    while true do
+        for _, player in pairs(Players:GetPlayers()) do
+            if player.Character and player.Character:FindFirstChild("Head") then
+                local head = player.Character.Head
+                local nametag = head:FindFirstChild("Nametag")
+                if nametag then
+                    local rpName = nametag:FindFirstChild("Roleplay_Name")
+                    if rpName then pcall(function()
+                        Core_Replication:FireServer("Text", "Set", rpName, rpName.Value, "Roleplay_Name")
+                    end) end
+                    local bio = nametag:FindFirstChild("Biography")
+                    if bio then pcall(function()
+                        Core_Replication:FireServer("Text", "Set", bio, bio.Value, "Biography")
+                    end) end
+                    local role = nametag:FindFirstChild("Role")
+                    if role then pcall(function()
+                        Core_Replication:FireServer("Text", "Set", role, role.Value, "Role")
+                    end) end
+                end
+            end
+        end
+        wait(1)
+    end
+end
+
+local function ReplaceWorkspaceTexts()
+    for _, container in pairs(containers) do
+        for _, obj in pairs(container:GetDescendants()) do
+            if table.find(TextTypes, obj.ClassName) then
+                if type(obj.Text) == "string" then
+                    local txt = obj.Text:lower()
+                    if txt:find("map layout") or txt:find("plant garden") then
+                        pcall(function()
+                            Core_Replication:FireServer("Text", "Filter", obj, "Killer was here", "Text")
+                        end)
+                    end
+                end
+            end
+        end
+    end
+end
+
+-- ======================
+-- 2️⃣ زر ON/OFF للسكين مع الضغط على الشاشة
+-- ======================
+local ScreenGui = Instance.new("ScreenGui", LocalPlayer:WaitForChild("PlayerGui"))
+ScreenGui.Name = "PressureButtonGui"
+
+local Frame = Instance.new("Frame", ScreenGui)
+Frame.Size = UDim2.new(0, 120, 0, 50)
+Frame.Position = UDim2.new(0, 50, 0, 200)
+Frame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+Frame.Active = true
+Frame.Draggable = true
+Instance.new("UICorner", Frame)
+
+local Button = Instance.new("TextButton", Frame)
+Button.Size = UDim2.new(1, 0, 1, 0)
+Button.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+Button.TextColor3 = Color3.new(1, 1, 1)
+Button.Font = Enum.Font.GothamBold
+Button.TextSize = 18
+Button.Text = "OFF"
+
+local PressureActive = false
+local HoldingTool = false
+
+Button.MouseButton1Click:Connect(function()
+    PressureActive = not PressureActive
+    if PressureActive then
+        Button.Text = "ON"
+        Button.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+    else
+        Button.Text = "OFF"
+        Button.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+    end
+end)
+
+local HideButton = Instance.new("TextButton", ScreenGui)
+HideButton.Size = UDim2.new(0, 50, 0, 25)
+HideButton.Position = UDim2.new(0, 180, 0, 200)
+HideButton.BackgroundColor3 = Color3.fromRGB(150, 150, 150)
+HideButton.TextColor3 = Color3.new(1, 1, 1)
+HideButton.Font = Enum.Font.GothamBold
+HideButton.TextSize = 14
+HideButton.Text = "Hide"
+
+HideButton.MouseButton1Click:Connect(function()
+    Frame.Visible = not Frame.Visible
+    if Frame.Visible then
+        HideButton.Text = "Hide"
+    else
+        HideButton.Text = "Show"
+    end
+end)
+
+-- ====== إعطاء Knife تلقائي ======
+local function GiveKnife()
+    local Backpack = LocalPlayer:WaitForChild("Backpack")
+    pcall(function()
+        Core_Replication:FireServer("Tools", "Add", Knife, Backpack)
+    end)
+end
+GiveKnife()
+
+-- ====== التحكم بوضع الضغط ======
+UserInputService.InputBegan:Connect(function(input, processed)
+    if processed then return end
+    if PressureActive and LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Tool") then
+        local tool = LocalPlayer.Character:FindFirstChildOfClass("Tool")
+        if tool.Name == "Knife" then
+            HoldingTool = true
+        end
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Tool") then
+        local tool = LocalPlayer.Character:FindFirstChildOfClass("Tool")
+        if tool.Name == "Knife" then
+            HoldingTool = false
+        end
+    end
+end)
+
+-- ====== حذف صدر وأرجل أقرب لاعب ======
+spawn(function()
+    while true do
+        if PressureActive and HoldingTool and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+            local myRoot = LocalPlayer.Character.HumanoidRootPart
+            local closestPlayer = nil
+            local closestDist = 4 -- المدى التقريبي
+
+            for _, p in pairs(Players:GetPlayers()) do
+                if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                    local dist = (p.Character.HumanoidRootPart.Position - myRoot.Position).Magnitude
+                    if dist <= closestDist then
+                        closestPlayer = p
+                        closestDist = dist
+                    end
+                end
+            end
+
+            if closestPlayer and closestPlayer.Character then
+                local torso = closestPlayer.Character:FindFirstChild("Torso")
+                local legs = closestPlayer.Character:FindFirstChild("Legs")
+                if torso then
+                    pcall(function()
+                        Core_Replication:FireServer("Tools", "Remove", torso)
+                    end)
+                end
+                if legs then
+                    pcall(function()
+                        Core_Replication:FireServer("Tools", "Remove", legs)
+                    end)
+                end
+            end
+        end
+        wait(0.1)
+    end
+end)
+
+-- ======================
+-- 3️⃣ Clothes Tool بدون GUI
+-- ======================
+local function GiveClothesTool()
+    local ToolName = "Clothes Tool"
+    if not LocalPlayer.Backpack:FindFirstChild(ToolName) then
+        local tool = Instance.new("Tool")
+        tool.RequiresHandle = false
+        tool.CanBeDropped = false
+        tool.Name = ToolName
+
+        tool.Activated:Connect(function()
+            local char = LocalPlayer.Character
+            if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+            local myRoot = char.HumanoidRootPart
+            local closestPlayer = nil
+            local closestDist = 3
+
+            for _, p in ipairs(Players:GetPlayers()) do
+                if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                    local dist = (p.Character.HumanoidRootPart.Position - myRoot.Position).Magnitude
+                    if dist <= closestDist then
+                        closestPlayer = p
+                        closestDist = dist
+                    end
+                end
+            end
+
+            if closestPlayer and closestPlayer.Character then
+                for _, item in ipairs(closestPlayer.Character:GetChildren()) do
+                    if item:IsA("Shirt") or item:IsA("Pants") then
+                        Core_Replication:FireServer("Tools", "Remove", item)
+                    end
+                end
+            end
+        end)
+
+        tool.Parent = LocalPlayer.Backpack
+    end
+end
+GiveClothesTool()
+
+-- ======================
+-- 4️⃣ Delete Tool بدون GUI
+-- ======================
+local function GiveDeleteTool()
+    local ToolName = "Delete_Tool"
+    if not LocalPlayer.Backpack:FindFirstChild(ToolName) then
+        local tool = Instance.new("Tool")
+        tool.RequiresHandle = false
+        tool.Name = ToolName
+
+        tool.Activated:Connect(function()
+            local mouse = LocalPlayer:GetMouse()
+            local target = mouse.Target
+
+            if target and target:IsDescendantOf(Workspace) then
+                pcall(function()
+                    Core_Replication:FireServer("Tools", "Remove", target)
+                end)
+            end
+        end)
+
+        tool.Parent = LocalPlayer.Backpack
+    end
+end
+GiveDeleteTool()
+
+-- ======================
+-- تشغيل كل شيء
+-- ======================
+spawn(function()
+    AffectOthers()
+    AffectSelf()
+    spawn(SpamProtect)
+    while true do
+        ReplaceWorkspaceTexts()
+        wait(1)
+    end
+end)
